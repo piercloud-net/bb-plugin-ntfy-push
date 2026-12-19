@@ -53,8 +53,11 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
+          # The suite is the one file allowed to NAME these three, because its
+          # whole job is to assert the plugin never does. Everything else in the
+          # tree, source above all, must not.
           for pattern in "/etc/pc-tenant/ntfy-topic" "ntfy-subscribe.json" "2586"; do
-            if git ls-files -z | xargs -0 grep -InF "$pattern" ; then
+            if git ls-files -z ':(exclude)test/**' | xargs -0 grep -InF "$pattern" ; then
               echo "::error::a tracked file names $pattern"
               fail=1
             fi
