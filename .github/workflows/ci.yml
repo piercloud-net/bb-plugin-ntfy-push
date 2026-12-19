@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.0.0
+        with:
+          node-version: 22
+      - name: typecheck
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund typescript@5.9 @types/node@22
+          npx tsc --noEmit -p tsconfig.json
+
+  suite:
+    name: suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.0.0
+        with:
+          node-version: 22
+      - name: node test/run.ts
+        run: node test/run.ts
+
+  no-topic-grep:
+    name: no-topic-grep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: This plugin must never name the topic, the subscribe document or the ntfy port
+        # The topic is the WRITE capability of the alert channel. The reader unit
+        # holding it is a ruling (t863); a consumer plugin that names it is the
+        # leak the ruling closed.
+        run: |
+          set -euo pipefail
+          fail=0
+          # The suite is the one file allowed to NAME these three, because its
+          # whole job is to assert the plugin never does. Everything else in the
+          # tree, source above all, must not.
+          for pattern in "/etc/pc-tenant/ntfy-topic" "ntfy-subscribe.json" "2586"; do
+            # Two files are allowed to name them: the suite (which asserts the
+            # source never does) and this guard itself.
+            if git ls-files -z ':(exclude)test/**' ':(exclude).github/**' | xargs -0 grep -InF "$pattern" ; then
+              echo "::error::a tracked file names $pattern"
+              fail=1
+            fi
+          done
+          [ "$fail" -eq 0 ]
+          echo "no topic, no subscribe document, no ntfy port in tracked files (OK)"
