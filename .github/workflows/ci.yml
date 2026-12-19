@@ -57,7 +57,9 @@ jobs:
           # whole job is to assert the plugin never does. Everything else in the
           # tree, source above all, must not.
           for pattern in "/etc/pc-tenant/ntfy-topic" "ntfy-subscribe.json" "2586"; do
-            if git ls-files -z ':(exclude)test/**' | xargs -0 grep -InF "$pattern" ; then
+            # Two files are allowed to name them: the suite (which asserts the
+            # source never does) and this guard itself.
+            if git ls-files -z ':(exclude)test/**' ':(exclude).github/**' | xargs -0 grep -InF "$pattern" ; then
               echo "::error::a tracked file names $pattern"
               fail=1
             fi
