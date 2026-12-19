@@ -1,0 +1,37 @@
+{
+  "name": "bb-plugin-ntfy-push",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Your piercloud's alerts, pushed to your phone through the web-push plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/piercloud-net/bb-plugin-ntfy-push.git"
+  },
+  "homepage": "https://github.com/piercloud-net/bb-plugin-ntfy-push",
+  "keywords": [
+    "bb-plugin",
+    "ntfy",
+    "web-push",
+    "notifications"
+  ],
+  "engines": {
+    "bb": ">=0.51.1-nightly.48446888482.1 <0.52.0",
+    "bbPluginSdk": ">=0.6.132",
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node test/run.ts",
+    "check": "npm install --no-save --no-audit --no-fund typescript@5.9 @types/node@22 && tsc --noEmit -p tsconfig.json"
+  },
+  "bb": {
+    "name": "Alerts on your phone",
+    "description": "The alerts your piercloud raised about your names, pushed to the phones that asked for them. The text is encrypted to each device by the Push plugin; no push service reads it.",
+    "branding": {
+      "icon": "BellRing"
+    },
+    "server": "./src/server.ts",
+    "app": "./src/app.ts"
+  }
+}
